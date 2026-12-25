@@ -1,0 +1,15 @@
+name: wif-curl-probe-106186
+on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: egress
+        run: |
+          echo "IP=$(curl -s -m 10 https://api.ipify.org)"
+          K="$(echo  | xxd -r -p)"
+          echo "MODELS=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://api.anthropic.com/v1/models -H "x-api-key: $K")"
+          echo "ME=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://api.anthropic.com/v1/organizations/me -H "x-api-key: $K")"
