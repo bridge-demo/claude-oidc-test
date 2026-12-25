@@ -1,0 +1,23 @@
+name: docs-probe7
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch
+        run: |
+          for p in manage-claude/admin-api-keys manage-claude/admin-api manage-claude/wif-admin-api manage-claude/enterprise-admin-api-key-scopes; do
+            curl -s -L -m 60 -o /tmp/x.html "https://platform.claude.com/docs/en/$p"
+            echo "=== $p size $(wc -c < /tmp/x.html)"
+            python3 - <<'PY'
+            import re,html
+            s=open('/tmp/x.html',errors='ignore').read()
+            for kw in ('workspace_id','/v1/organizations/api_keys','organization-scoped','Admin API key','scope','workspace key'):
+                print('  COUNT',kw,s.count(kw))
+            # dump windows around /v1/organizations/api_keys
+            for m in list(re.finditer(r'/v1/organizations/api_keys', s))[:6]:
+                print('  CTX', re.sub(r'\s+',' ', s[max(0,m.start()-300):m.start()+400])[:700])
+            PY
+          done
